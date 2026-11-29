@@ -404,8 +404,8 @@
   <div class="set-row">
     <div><div>图表风格</div><div class="desc">同花顺为白底红涨绿跌；欧易为深底，配色跟随上面的涨跌配色</div></div>
     <div class="seg2" id="chartTheme">
-      <button data-t="ths" class="on">同花顺</button>
-      <button data-t="okx">欧易</button>
+      <button data-t="ths">同花顺</button>
+      <button data-t="okx" class="on">欧易</button>
     </div>
   </div>
   <div class="set-row">
@@ -570,7 +570,7 @@ const pad2 = n => String(n).padStart(2, "0");
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* 应用版本号：每次发布更新时递增（与 Android versionName 保持一致） */
-const APP_VERSION = "5.20";
+const APP_VERSION = "5.21";
 
 /* 官方更新源：按顺序尝试，任一可达即可（均带跨域许可）。
    注意：托管地址带 sharecode，URL 需保留 query 参数。 */
@@ -738,7 +738,7 @@ let S = {
   fxT: 0,
   syncMin: 15,
   colorMode: "okx",
-  chartTheme: "ths",
+  chartTheme: "okx",
   updateUrl: "",
   serverUrl: "",
   serverToken: "",
@@ -834,7 +834,7 @@ function load(){
         S.fxT = o.fxT || 0;
         S.syncMin = o.syncMin || 15;
         S.colorMode = o.colorMode || "okx";
-        S.chartTheme = o.chartTheme || "ths";
+        S.chartTheme = o.chartTheme || "okx";
         S.updateUrl = o.updateUrl || "";
         S.serverUrl = o.serverUrl || "";
         S.serverToken = o.serverToken || "";
@@ -861,7 +861,7 @@ function load(){
             note: e.note || "", dim: "wealth"
           }));
           S.colorMode = o.colorMode || "okx";
-          S.chartTheme = o.chartTheme || "ths";
+          S.chartTheme = o.chartTheme || "okx";
           S.seeded = true;
         }
       }
