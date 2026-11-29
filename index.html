@@ -108,6 +108,8 @@
   .hud .r{display:flex;gap:6px;white-space:nowrap;}
   .hud .k{color:#6b7684;}
   .hud .v{color:#c8d1da;}
+  .chart-wrap.ths .hud .k{color:#8a939e;}
+  .chart-wrap.ths .hud .v{color:#3a4149;}
   .hud .v.up{color:var(--up);}
   .hud .v.down{color:var(--down);}
   .hud .ma{display:flex;gap:7px;white-space:nowrap;font-size:9px;}
@@ -400,7 +402,14 @@
   <div class="handle"></div>
   <h3>设置</h3>
   <div class="set-row">
-    <div><div>涨跌配色</div><div class="desc">欧易为绿涨红跌</div></div>
+    <div><div>图表风格</div><div class="desc">同花顺为白底红涨绿跌；欧易为深底，配色跟随上面的涨跌配色</div></div>
+    <div class="seg2" id="chartTheme">
+      <button data-t="ths" class="on">同花顺</button>
+      <button data-t="okx">欧易</button>
+    </div>
+  </div>
+  <div class="set-row">
+    <div><div>涨跌配色</div><div class="desc">欧易风格下生效；同花顺风格固定红涨绿跌</div></div>
     <div class="seg2" id="colorMode">
       <button data-c="okx" class="on">绿涨红跌</button>
       <button data-c="cn">红涨绿跌</button>
@@ -561,7 +570,7 @@ const pad2 = n => String(n).padStart(2, "0");
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* 应用版本号：每次发布更新时递增（与 Android versionName 保持一致） */
-const APP_VERSION = "5.19";
+const APP_VERSION = "5.20";
 
 /* 官方更新源：按顺序尝试，任一可达即可（均带跨域许可）。
    注意：托管地址带 sharecode，URL 需保留 query 参数。 */
@@ -729,6 +738,7 @@ let S = {
   fxT: 0,
   syncMin: 15,
   colorMode: "okx",
+  chartTheme: "ths",
   updateUrl: "",
   serverUrl: "",
   serverToken: "",
@@ -824,6 +834,7 @@ function load(){
         S.fxT = o.fxT || 0;
         S.syncMin = o.syncMin || 15;
         S.colorMode = o.colorMode || "okx";
+        S.chartTheme = o.chartTheme || "ths";
         S.updateUrl = o.updateUrl || "";
         S.serverUrl = o.serverUrl || "";
         S.serverToken = o.serverToken || "";
@@ -850,6 +861,7 @@ function load(){
             note: e.note || "", dim: "wealth"
           }));
           S.colorMode = o.colorMode || "okx";
+          S.chartTheme = o.chartTheme || "ths";
           S.seeded = true;
         }
       }
@@ -1150,16 +1162,36 @@ let W = 0, H = 0;
 const view = { count: 46, shift: 0 };
 const cursor = { active: false, x: 0, y: 0 };
 let C = { up: "#0ecb81", down: "#f6465d" };
-const GRID = "rgba(255,255,255,.042)";
-const AXIS = "#5b646e";
+/* 图表主题：同花顺（白底）/ 欧易（深底） */
+function chartTheme(){
+  if(S.chartTheme === "ths") return {
+    bg: "#ffffff", grid: "rgba(0,0,0,.075)", vgrid: "rgba(0,0,0,.05)",
+    axis: "#8a939e", empty1: "#9aa4ae", empty2: "#c3cad2",
+    volA: "59", ma: ["#4d7fd8", "#c05ec4", "#e0a100"],
+    tgt: "rgba(214,143,0,.75)", tgtT: "rgba(214,143,0,.9)",
+    cur: "rgba(60,72,84,.45)", dot: "#3a4149", colHi: "rgba(0,0,0,.05)",
+    liveText: "#ffffff", pill: "#f0f3f7", pillText: "#3a4149"
+  };
+  return {
+    bg: "#0b0e11", grid: "rgba(255,255,255,.042)", vgrid: "rgba(255,255,255,.028)",
+    axis: "#5b646e", empty1: "#39434d", empty2: "#2d353d",
+    volA: "6b", ma: ["#5b8def", "#c77dff", "#f7c948"],
+    tgt: "rgba(247,201,72,.7)", tgtT: "rgba(247,201,72,.85)",
+    cur: "rgba(160,172,184,.55)", dot: "#dfe6ee", colHi: "rgba(255,255,255,.045)",
+    liveText: "#0b0e11", pill: "#2a3138", pillText: "#dfe6ee"
+  };
+}
 
 function syncColors(){
-  C.up = S.colorMode === "cn" ? "#f6465d" : "#0ecb81";
-  C.down = S.colorMode === "cn" ? "#0ecb81" : "#f6465d";
+  const ths = S.chartTheme === "ths";
+  /* 同花顺风格固定红涨绿跌；欧易风格跟随用户配色 */
+  C.up = ths ? "#e63b3b" : (S.colorMode === "cn" ? "#f6465d" : "#0ecb81");
+  C.down = ths ? "#0aa35e" : (S.colorMode === "cn" ? "#0ecb81" : "#f6465d");
   const rs = document.documentElement.style;
   rs.setProperty("--up", C.up);
   rs.setProperty("--down", C.down);
   rs.setProperty("--accent", dim().color);
+  if(wrap) wrap.classList.toggle("ths", ths);
 }
 
 let raf = 0;
@@ -1195,20 +1227,21 @@ function niceStep(range, target){
 
 function draw(){
   if(!W || !H) return;
+  const T = chartTheme();
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = "#0b0e11";
+  ctx.fillStyle = T.bg;
   ctx.fillRect(0, 0, W, H);
 
   const padL = 11, padR = 58, padT = 30, padB = 20, gapY = 13;
   const plotW = W - padL - padR;
 
   if(!candles.length){
-    ctx.fillStyle = "#39434d";
+    ctx.fillStyle = T.empty1;
     ctx.font = "12px system-ui, -apple-system, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("还没有" + dim().name + "记录", W/2, H/2 - 8);
-    ctx.fillStyle = "#2d353d";
+    ctx.fillStyle = T.empty2;
     ctx.fillText("点下方按钮记下第一笔", W/2, H/2 + 14);
     updateHud(-1);
     return;
@@ -1279,10 +1312,10 @@ function draw(){
   for(let p = first; p <= hi; p += step){
     const y = Math.round(yP(p)) + 0.5;
     if(y < mainTop - 1 || y > mainBot + 1) continue;
-    ctx.strokeStyle = GRID;
+    ctx.strokeStyle = T.grid;
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
-    ctx.fillStyle = AXIS;
+    ctx.fillStyle = T.axis;
     ctx.textAlign = "left";
     ctx.fillText(fmtAxis(p, step), W - padR + 7, clamp(y, mainTop + 6, mainBot - 6));
   }
@@ -1299,9 +1332,9 @@ function draw(){
   for(let i = start; i < end; i++){
     if(i % every !== 0) continue;
     const x = Math.round(xI(i)) + 0.5;
-    ctx.strokeStyle = "rgba(255,255,255,.028)";
+    ctx.strokeStyle = T.vgrid;
     ctx.beginPath(); ctx.moveTo(x, mainTop); ctx.lineTo(x, volBot); ctx.stroke();
-    ctx.fillStyle = AXIS;
+    ctx.fillStyle = T.axis;
     ctx.fillText(candles[i].label, x, volBot + 11);
   }
 
@@ -1311,7 +1344,7 @@ function draw(){
     ci = clamp(Math.round(lastIdx - (padL + plotW + shift - space * 0.5 - cursor.x) / space),
                start, Math.max(start, end - 1));
     const hx = xI(ci);
-    ctx.fillStyle = "rgba(255,255,255,.045)";
+    ctx.fillStyle = T.colHi;
     ctx.fillRect(hx - space / 2, mainTop, space, volBot - mainTop);
   }
 
@@ -1324,7 +1357,7 @@ function draw(){
     const up = k.c >= k.o;
     const h = Math.max(1, (k.v / maxV) * volH * 0.86);
     const x = xI(i);
-    ctx.fillStyle = (up ? C.up : C.down) + "6b";
+    ctx.fillStyle = (up ? C.up : C.down) + T.volA;
     ctx.fillRect(Math.round(x - bw/2), Math.round(volBot - h), Math.round(bw), Math.round(h));
   }
   ctx.strokeStyle = "rgba(255,255,255,.05)";
@@ -1345,9 +1378,9 @@ function draw(){
     ctx.lineJoin = "round";
     ctx.stroke();
   };
-  drawMA(maCache.m30, "#5b8def");
-  drawMA(maCache.m10, "#c77dff");
-  drawMA(maCache.m5,  "#f7c948");
+  drawMA(maCache.m30, T.ma[0]);
+  drawMA(maCache.m10, T.ma[1]);
+  drawMA(maCache.m5,  T.ma[2]);
 
   for(let i = start; i < end; i++){
     const k = candles[i];
@@ -1372,12 +1405,12 @@ function draw(){
     const y = Math.round(yP(tgt)) + 0.5;
     ctx.save();
     ctx.setLineDash([5, 4]);
-    ctx.strokeStyle = "rgba(247,201,72,.7)";
+    ctx.strokeStyle = T.tgt;
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
     ctx.restore();
     ctx.font = "9px ui-monospace, monospace";
-    ctx.fillStyle = "rgba(247,201,72,.85)";
+    ctx.fillStyle = T.tgtT;
     ctx.textAlign = "left"; ctx.textBaseline = "middle";
     ctx.fillText("目标", padL + 2, y - 7);
   }
@@ -1418,13 +1451,13 @@ function draw(){
 
     ctx.save();
     ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = "rgba(160,172,184,.55)";
+    ctx.strokeStyle = T.cur;
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(cx, mainTop); ctx.lineTo(cx, volBot); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(padL, Math.round(cy) + 0.5); ctx.lineTo(W - padR, Math.round(cy) + 0.5); ctx.stroke();
     ctx.restore();
 
-    ctx.fillStyle = "#dfe6ee";
+    ctx.fillStyle = T.dot;
     ctx.beginPath(); ctx.arc(cx, Math.round(cy) + 0.5, 2.5, 0, Math.PI*2); ctx.fill();
     curInfo = { cx: cx, cy: cy, label: k.label, inMain: cy <= mainBot };
   }
@@ -1446,7 +1479,7 @@ function draw(){
     roundRect(ctx, W - padR + 2, liveLab.y - 9, bw2, 18, 3);
     ctx.fillStyle = liveLab.col; ctx.fill();
     ctx.restore();
-    ctx.fillStyle = "#0b0e11";
+    ctx.fillStyle = T.liveText;
     ctx.textAlign = "left"; ctx.textBaseline = "middle";
     ctx.fillText(liveLab.text, W - padR + 8, liveLab.y + 0.5);
   }
@@ -1460,8 +1493,8 @@ function draw(){
       const tw = ctx.measureText(lab).width;
       const w2 = Math.max(tw + 12, padR - 6);
       roundRect(ctx, W - padR + 2, curInfo.cy - 9, w2, 18, 3);
-      ctx.fillStyle = "#2a3138"; ctx.fill();
-      ctx.fillStyle = "#dfe6ee";
+      ctx.fillStyle = T.pill; ctx.fill();
+      ctx.fillStyle = T.pillText;
       ctx.textAlign = "left"; ctx.textBaseline = "middle";
       ctx.fillText(lab, W - padR + 8, curInfo.cy + 0.5);
     }
@@ -1470,8 +1503,8 @@ function draw(){
     const tw2 = ctx.measureText(tl).width;
     const bx = clamp(curInfo.cx - tw2/2 - 7, padL, W - padR - tw2 - 14);
     roundRect(ctx, bx, volBot + 1, tw2 + 14, 16, 3);
-    ctx.fillStyle = "#2a3138"; ctx.fill();
-    ctx.fillStyle = "#dfe6ee";
+    ctx.fillStyle = T.pill; ctx.fill();
+    ctx.fillStyle = T.pillText;
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(tl, bx + (tw2 + 14)/2, volBot + 9);
   }
@@ -2913,6 +2946,9 @@ function openSettings(){
   document.querySelectorAll("#colorMode button").forEach(b => {
     b.classList.toggle("on", b.dataset.c === S.colorMode);
   });
+  document.querySelectorAll("#chartTheme button").forEach(b => {
+    b.classList.toggle("on", b.dataset.t === (S.chartTheme || "ths"));
+  });
   document.querySelectorAll("#syncMode button").forEach(b => {
     b.classList.toggle("on", Number(b.dataset.s) === (S.syncMin || 15));
   });
@@ -2984,6 +3020,18 @@ $("#colorMode").addEventListener("click", e => {
   S.colorMode = b.dataset.c;
   document.querySelectorAll("#colorMode button").forEach(x => x.classList.toggle("on", x === b));
   save();
+  syncColors();
+  renderAll();
+});
+
+$("#chartTheme").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if(!b) return;
+  S.chartTheme = b.dataset.t;
+  document.querySelectorAll("#chartTheme button").forEach(x => x.classList.toggle("on", x === b));
+  save();
+  syncColors();
+  chartFadeIn();
   renderAll();
 });
 
