@@ -715,7 +715,7 @@ const pad2 = n => String(n).padStart(2, "0");
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* 应用版本号：每次发布更新时递增（与 Android versionName 保持一致） */
-const APP_VERSION = "5.24";
+const APP_VERSION = "5.25";
 
 /* 官方更新源：按顺序尝试，任一可达即可（均带跨域许可）。
    注意：托管地址带 sharecode，URL 需保留 query 参数。 */
@@ -2010,31 +2010,31 @@ function simStopAll(){
 function seedSimTicks(st, d, lv, lt){
   if(!st) return;
   const SEED_CANDLES = 60;
-  /* 比例对齐 v5.18：实体 ≈ 1 : 影线 ≈ 2.5，避免出现满屏细长针 */
   const step = (d.kind === "score") ? 0.030 : Math.max(Math.abs(lv) * 0.00025, 0.1);
-  const wick = (d.kind === "score") ? 0.08 : Math.max(Math.abs(lv) * 0.0010, 0.3);
+  const wickCap = (d.kind === "score") ? 0.08 : Math.max(Math.abs(lv) * 0.0010, 0.3);
   const e0 = { mode: "sim", amount: 0 };
   /* 锚定到当前整秒：预生成序列的最后一根落在"当前整秒"，
      后续 simTick（1 秒后）才能与它首尾相接，不留 2 秒缺口 */
   const now = Math.floor(Date.now() / 1000) * 1000;
   const ticks = [];
-  let cur = lv;
+  let cur = lv, prev = lv;
   for(let i = SEED_CANDLES; i >= 0; i--){
     const t = now - i * 1000;
     cur += (Math.random() - 0.5) * 2 * step * 2.0;
     cur += (lv - cur) * 0.08;
     if(d.kind === "score") cur = clamp(cur, 1.2, 10.8);
     else if(cur < 0) cur = 0;
-    /* 影线幅度按"本根实体"的量级取，而不是固定大比例，
-       否则预生成序列的收盘跳动小、影线反而巨大 → 满屏细针 */
-    const body = Math.abs(cur - lv) * 0.6 + step * 0.5;
-    const w = Math.min(wick * 1.7, Math.max(body * 1.3, step * 0.9));
+    /* 影线跟随本根实体量级（与 simTick 同一规则），避免满屏细长针 */
+    const body = Math.abs(cur - prev);
+    const w = Math.min(wickCap * 1.7, Math.max(body * 0.6, step * 0.6));
     ticks.push({ t: t, v: cur + Math.random() * w, e: e0 });
     ticks.push({ t: t, v: cur - Math.random() * w, e: e0 });
     ticks.push({ t: t, v: cur, e: e0 });
+    prev = cur;
   }
   /* 让预生成的最后一根与真实末值衔接，避免秒视图首帧跳变 */
   st.cur = cur;
+  st.prev = cur;
   st.base = lv;
   st.ticks = ticks;
 }
@@ -2087,12 +2087,18 @@ function simTick(){
   else if(st.cur < 0) st.cur = 0;
   /* 同一秒内推入上影/下影/收盘三个采样点，让横盘蜡烛有真实的影线结构；
      收盘点必须最后推入（桶内最后一个值 = 收盘价，顶部数字只跟收盘走） */
-  const wick = (d.kind === "score") ? 0.08 : Math.max(st.base * 0.0010, 0.3);
+  const wickCap = (d.kind === "score") ? 0.08 : Math.max(st.base * 0.0010, 0.3);
+  /* 影线跟随本根实体量级（相邻收盘差），而不是固定大比例：
+     固定比例会让影线是实体的 2~7 倍 → 满屏细长针，实体看不清 */
+  const prevC = (st.prev === undefined) ? st.cur : st.prev;
+  const body = Math.abs(st.cur - prevC);
+  const w = Math.min(wickCap * 1.7, Math.max(body * 0.6, step * 0.6));
+  st.prev = st.cur;
   /* 对齐到整秒：与预生成序列同一时间基准，蜡烛严格按秒排列、不抖动 */
   const now = Math.floor(Date.now() / 1000) * 1000;
   const e0 = { mode: "sim", amount: 0 };
-  st.ticks.push({ t: now, v: st.cur + Math.random() * wick * 1.7, e: e0 });
-  st.ticks.push({ t: now, v: st.cur - Math.random() * wick * 1.7, e: e0 });
+  st.ticks.push({ t: now, v: st.cur + Math.random() * w, e: e0 });
+  st.ticks.push({ t: now, v: st.cur - Math.random() * w, e: e0 });
   st.ticks.push({ t: now, v: st.cur, e: e0 });
   /* 横盘历史不用无限堆积：够填满视图即可（含影线采样点，×3） */
   if(st.ticks.length > 720) st.ticks.splice(0, st.ticks.length - 720);
