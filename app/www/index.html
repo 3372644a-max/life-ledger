@@ -115,15 +115,14 @@
   .chart-wrap.comic .hud .k{color:#6b5b42;font-weight:700;}
   .chart-wrap.comic .hud .v{color:#1a1614;font-weight:700;}
   .chart-wrap.comic .hud .ma b{font-weight:800;}
-  .chart-wrap.comic .hud .live .num{color:#1a1614;}
   .chart-wrap.comic .hud .pct{color:#6b5b42;}
   .hud .v.up{color:var(--up);}
   .hud .v.down{color:var(--down);}
   .hud .ma{display:flex;gap:7px;white-space:nowrap;font-size:9px;}
   .hud .ma b{font-weight:500;}
 
-  /* 实时现价（横盘跳动时高亮） */
-  .hud .live{display:flex;align-items:baseline;gap:6px;margin-bottom:2px;}
+  /* 实时现价（横盘跳动时高亮）。现价大数字与顶部主数值重复，这里只留「圆点+标签+涨跌幅」 */
+  .hud .live{display:flex;align-items:baseline;gap:5px;margin-bottom:2px;}
   .hud .live .dot{
     width:5px;height:5px;border-radius:50%;background:var(--accent);flex:0 0 auto;
     align-self:center;animation:livePulse 1.6s ease-in-out infinite;
@@ -131,19 +130,21 @@
   .hud .live .dot.up{background:var(--up);}
   .hud .live .dot.down{background:var(--down);}
   @keyframes livePulse{0%,100%{opacity:.3;transform:scale(.8);}50%{opacity:1;transform:scale(1.2);}}
-  .hud .live .num{
-    font:700 16px/1.1 ui-monospace,"SF Mono",Menlo,monospace;
-    letter-spacing:-.4px;color:#dfe6ee;
-  }
-  .hud .live .num.up{color:var(--up);}
-  .hud .live .num.down{color:var(--down);}
-  .hud .live .pct{font-size:10px;font-weight:600;color:#8b96a3;}
+  .hud .live .livetag{font-size:9.5px;font-weight:600;color:#6b7684;letter-spacing:.3px;}
+  .hud .live .pct{font-size:10px;font-weight:700;color:#8b96a3;}
   .hud .live .pct.up{color:var(--up);}
   .hud .live .pct.down{color:var(--down);}
   @keyframes beatUp{0%{filter:brightness(2.2) drop-shadow(0 0 9px var(--up));}100%{filter:none;}}
   @keyframes beatDown{0%{filter:brightness(2.2) drop-shadow(0 0 9px var(--down));}100%{filter:none;}}
-  .hud .live .num.beat-up{animation:beatUp .52s ease-out;}
-  .hud .live .num.beat-down{animation:beatDown .52s ease-out;}
+  .hud .live .pct.beat-up{animation:beatUp .52s ease-out;}
+  .hud .live .pct.beat-down{animation:beatDown .52s ease-out;}
+  /* 浅底主题：brightness 会让字发白，改用轻微放大做跳动反馈 */
+  @keyframes beatLite{0%{transform:scale(1.28);}100%{transform:none;}}
+  .chart-wrap.ths .hud .live .pct.beat-up,
+  .chart-wrap.ths .hud .live .pct.beat-down,
+  .chart-wrap.comic .hud .live .pct.beat-up,
+  .chart-wrap.comic .hud .live .pct.beat-down{animation:beatLite .42s ease-out;}
+  .chart-wrap.comic .hud .live .livetag{color:#6b5b42;font-weight:700;}
 
   /* 流水 */
   .ledger{flex:0 0 auto;max-height:9vh;display:flex;flex-direction:column;
@@ -311,7 +312,7 @@
     border-left:2px solid var(--ink);border-right:2px solid var(--ink);
   }
   /* 顶栏 */
-  body.ui-comic .topbar{height:46px;border-bottom:2.5px solid var(--ink);padding:0 14px;}
+  body.ui-comic .topbar{height:42px;border-bottom:2.5px solid var(--ink);padding:0 14px;}
   body.ui-comic .mark{
     background:var(--red);border:2px solid var(--ink);border-radius:4px;
     transform:rotate(-5deg);
@@ -321,17 +322,19 @@
     color:#fffdf6;font-size:12px;font-weight:900;transform:rotate(5deg);
   }
   body.ui-comic .brand{font-weight:900;letter-spacing:1px;color:var(--ink);}
-  body.ui-comic .brand small{color:var(--muted);font-weight:600;}
+  body.ui-comic .brand small{color:var(--muted);font-weight:700;font-size:8.5px;letter-spacing:1.2px;opacity:.75;}
   body.ui-comic .icon-btn{color:var(--ink);}
   body.ui-comic .icon-btn:active{background:#e8dfc8;}
-  /* 维度标签 */
-  body.ui-comic .dim{border:2px solid transparent;border-radius:5px;font-weight:700;color:var(--muted);}
+  /* 维度标签：左右留白收紧、间距收窄，5 个标签不再贴边 */
+  body.ui-comic .dims{gap:5px;padding:5px 12px 5px;}
+  body.ui-comic .dim{border:2px solid transparent;border-radius:4px;font-weight:700;color:var(--muted);
+    height:28px;font-size:12.5px;}
   body.ui-comic .dim.on{background:var(--ink);border-color:var(--ink);color:#fffdf6;box-shadow:2px 2px 0 var(--red);}
   body.ui-comic .dim i{opacity:.5;}
   body.ui-comic .dim.on i{opacity:1;}
   /* 主数值：漫画标题框 */
   body.ui-comic .hero{
-    margin:7px 14px 5px;padding:7px 11px 8px;background:var(--paper2);
+    margin:6px 14px 5px;padding:6px 11px 6px;background:var(--paper2);
     border:2.5px solid var(--ink);border-radius:6px;box-shadow:4px 4px 0 var(--ink);
   }
   body.ui-comic .hero-label{color:var(--muted);font-weight:800;letter-spacing:1px;}
@@ -339,8 +342,9 @@
   body.ui-comic .hero-value{font-weight:900;letter-spacing:-1.5px;text-shadow:2px 2px 0 var(--yellow);color:var(--ink);}
   body.ui-comic .hero-value .cur{color:var(--red);font-weight:800;}
   body.ui-comic .hero-value .dec,body.ui-comic .hero-value .unit{color:var(--muted);font-weight:700;}
-  body.ui-comic .chip{border:1.5px solid var(--ink);border-radius:4px;font-weight:800;}
+  body.ui-comic .chip{border:1.5px solid var(--ink);border-radius:4px;font-weight:800;box-shadow:1.5px 1.5px 0 var(--ink);}
   body.ui-comic .chip.flat{background:#e8dfc8;color:var(--muted);}
+  body.ui-comic .chip.up,body.ui-comic .chip.down{box-shadow:1.5px 1.5px 0 currentColor;}
   body.ui-comic .hero-sub{color:var(--muted);font-weight:600;}
   /* 统计卡片 */
   body.ui-comic .stats{padding:0 14px 6px;gap:8px;}
@@ -349,7 +353,7 @@
   body.ui-comic .stat .lab{color:var(--muted);font-weight:700;}
   body.ui-comic .stat .val{color:var(--ink);font-weight:900;}
   body.ui-comic .stat .val small{color:var(--muted);}
-  body.ui-comic .stat .bar{background:#ded4bb;border:1px solid var(--ink);height:5px;}
+  body.ui-comic .stat .bar{background:#ded4bb;border:1px solid var(--ink);height:6px;border-radius:3px;}
   body.ui-comic .stat .bar i{background:var(--red)!important;}
   body.ui-comic .stat:nth-child(2) .bar i{background:#2f6fd0!important;}
   /* 周期 */
@@ -360,10 +364,10 @@
   body.ui-comic .chart-wrap::after{content:"";position:absolute;inset:0;border:2px solid var(--ink);
     border-radius:6px;box-shadow:3px 3px 0 var(--ink);pointer-events:none;}
   /* 流水 */
-  body.ui-comic .ledger{border-top:2.5px solid var(--ink);background:var(--paper2);}
-  body.ui-comic .ledger-head{color:var(--muted);font-weight:700;}
+  body.ui-comic .ledger{border-top:2.5px solid var(--ink);background:var(--paper2);max-height:17vh;}
+  body.ui-comic .ledger-head{color:var(--muted);font-weight:700;padding:6px 14px 3px;}
   body.ui-comic .ledger-head b{color:var(--ink);font-weight:900;}
-  body.ui-comic .li{border-bottom:1.5px solid rgba(26,22,20,.12);padding:7px 14px;}
+  body.ui-comic .li{border-bottom:1.5px solid rgba(26,22,20,.12);padding:6px 14px;}
   body.ui-comic .li:active{background:#f0e7cf;}
   body.ui-comic .li-ico{background:#fffdf6;border:1.5px solid var(--ink);border-radius:4px;color:var(--ink);font-weight:900;}
   body.ui-comic .li-ico.up{color:var(--up);background:#fff0ea;border-color:var(--up);}
@@ -429,7 +433,7 @@
 <div class="phone">
   <header class="topbar">
     <div class="mark"></div>
-    <div class="brand">人生账本<small>LIFE LEDGER</small><small id="brandVer" style="color:#4a5560;font-size:9px;letter-spacing:.5px;margin-left:2px"></small></div>
+    <div class="brand">人生账本<small>LIFE LEDGER</small></div>
     <div class="sp"></div>
     <button class="icon-btn" id="btnStats" aria-label="数据">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
@@ -711,7 +715,7 @@ const pad2 = n => String(n).padStart(2, "0");
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* 应用版本号：每次发布更新时递增（与 Android versionName 保持一致） */
-const APP_VERSION = "5.23";
+const APP_VERSION = "5.24";
 
 /* 官方更新源：按顺序尝试，任一可达即可（均带跨域许可）。
    注意：托管地址带 sharecode，URL 需保留 query 参数。 */
@@ -1208,9 +1212,21 @@ let maCache = { m5: [], m10: [], m30: [] };
 function rebuild(){
   let pts = computePoints(curDim);
   const st = simStore[curDim];
+  const P = PMAP[gran];
+  /* 秒级视图只画横盘模拟 tick：真实记账点彼此相隔数小时到数天，
+     落进 1 秒桶会变成横跨数月、间隔几十小时的"假秒线"。 */
+  const secLike = !!(P && P.ms > 0 && P.ms < 60e3);
   if(sim.on && st && st.ticks.length){
-    pts = pts.concat(st.ticks);
-    pts.sort((a, b) => a.t - b.t);
+    if(secLike){
+      pts = st.ticks.slice();
+    } else {
+      pts = pts.concat(st.ticks);
+      pts.sort((a, b) => a.t - b.t);
+    }
+  } else if(secLike){
+    /* 模拟未启动（刚打开/暂停）：秒视图回退到最近一段真实点，避免空白 */
+    const tail = st && st.ticks.length ? st.ticks.slice() : pts.slice(-2);
+    pts = tail;
   }
   if(!pts.length){ candles = []; maCache = { m5:[], m10:[], m30:[] }; return; }
 
@@ -1414,7 +1430,8 @@ function draw(){
   }
 
   const total = candles.length;
-  const count = view.count;
+  /* 少数据自适应：蜡烛不足 view.count 时收缩显示根数，避免蜡烛挤在右侧、左侧大片空白 */
+  const count = effCount();
   const space = plotW / count;
   const lastIdx = total - 1;
 
@@ -1716,8 +1733,8 @@ function updateHud(idx){
   hudEl.innerHTML =
     '<div class="live">' +
       '<span class="dot ' + liveCls + '"></span>' +
-      '<span class="num ' + liveCls + ' ' + beat + '">' + fmtLive(lastC) + '</span>' +
-      '<span class="pct ' + liveCls + '">' + (liveChg >= 0 ? "+" : "") + livePct.toFixed(2) + '%</span>' +
+      '<span class="livetag">现价</span>' +
+      '<span class="pct ' + liveCls + ' ' + beat + '">' + (liveChg >= 0 ? "+" : "") + livePct.toFixed(2) + '%</span>' +
     '</div>' +
     '<div class="r"><span class="k">' + timeTxt + '</span>' +
       '<span class="k">开</span><span class="v">' + f(k.o) + '</span>' +
@@ -1755,14 +1772,17 @@ const LONGPRESS_MS = 300;
 const MAX_COUNT = 260, MIN_COUNT = 12;
 
 function padW(){ return Math.max(1, W - 11 - 58); }
-function plotSpace(){ return padW() / Math.max(1, view.count); }
+/* 实际显示根数：少数据时收缩，避免蜡烛挤右侧、左侧大片空白（至少 6 根） */
+function effCount(){ return Math.max(6, Math.min(view.count, Math.max(1, candles.length))); }
+function plotSpace(){ return padW() / Math.max(1, effCount()); }
 
 /* 当前平移允许范围（像素） */
 function shiftBounds(){
   const space = plotSpace();
   const total = candles.length;
-  const back = Math.max(0, total - view.count) * space;              /* 往回看历史 */
-  const fwd  = (total > view.count) ? Math.min(total, view.count) * space * 0.7 : 0; /* 右侧留白 */
+  const cnt = effCount();
+  const back = Math.max(0, total - cnt) * space;              /* 往回看历史 */
+  const fwd  = (total > cnt) ? Math.min(total, cnt) * space * 0.7 : 0; /* 右侧留白 */
   return { min: -fwd, max: back, space: space, plotW: padW() };
 }
 function clampShift(v){
@@ -1985,6 +2005,40 @@ function simStopAll(){
   sim.on = false; sim.dim = "";
   for(const k in simStore) delete simStore[k];
 }
+/* 预生成横盘历史 tick：秒视图一打开就有完整 60 根蜡烛，而不是从 2~4 根慢慢长出来。
+   规则与 simTick 一致（随机游走 + 均值回归 + 每根三采样点），时间戳逐秒向前回推。 */
+function seedSimTicks(st, d, lv, lt){
+  if(!st) return;
+  const SEED_CANDLES = 60;
+  /* 比例对齐 v5.18：实体 ≈ 1 : 影线 ≈ 2.5，避免出现满屏细长针 */
+  const step = (d.kind === "score") ? 0.030 : Math.max(Math.abs(lv) * 0.00025, 0.1);
+  const wick = (d.kind === "score") ? 0.08 : Math.max(Math.abs(lv) * 0.0010, 0.3);
+  const e0 = { mode: "sim", amount: 0 };
+  /* 锚定到当前整秒：预生成序列的最后一根落在"当前整秒"，
+     后续 simTick（1 秒后）才能与它首尾相接，不留 2 秒缺口 */
+  const now = Math.floor(Date.now() / 1000) * 1000;
+  const ticks = [];
+  let cur = lv;
+  for(let i = SEED_CANDLES; i >= 0; i--){
+    const t = now - i * 1000;
+    cur += (Math.random() - 0.5) * 2 * step * 2.0;
+    cur += (lv - cur) * 0.08;
+    if(d.kind === "score") cur = clamp(cur, 1.2, 10.8);
+    else if(cur < 0) cur = 0;
+    /* 影线幅度按"本根实体"的量级取，而不是固定大比例，
+       否则预生成序列的收盘跳动小、影线反而巨大 → 满屏细针 */
+    const body = Math.abs(cur - lv) * 0.6 + step * 0.5;
+    const w = Math.min(wick * 1.7, Math.max(body * 1.3, step * 0.9));
+    ticks.push({ t: t, v: cur + Math.random() * w, e: e0 });
+    ticks.push({ t: t, v: cur - Math.random() * w, e: e0 });
+    ticks.push({ t: t, v: cur, e: e0 });
+  }
+  /* 让预生成的最后一根与真实末值衔接，避免秒视图首帧跳变 */
+  st.cur = cur;
+  st.base = lv;
+  st.ticks = ticks;
+}
+
 function simStart(){
   if(document.hidden || !S.entries.length) return;
   /* 持仓板块只走真实行情同步，不做模拟跳动，避免误导 */
@@ -2001,6 +2055,10 @@ function simStart(){
   const driftTol = Math.max(Math.abs(lv) * 1e-9, 1e-9);
   if(!st || !st.ticks.length || lt > st.ticks[st.ticks.length-1].t || drift > driftTol){
     simStore[curDim] = { base: lv, cur: lv, ticks: [] };
+    /* 预生成历史 tick：否则秒视图刚打开只有 2~4 根蜡烛、左侧大片空白。
+       按横盘同一套规则（随机游走 + 均值回归）向前补齐 60 根秒蜡烛，
+       每根 3 个采样点（上影/下影/收盘），时间戳逐秒回推。 */
+    seedSimTicks(simStore[curDim], dim(), lv, lt);
   } else if(sim.dim !== curDim){
     /* 从别的板块切回来：不要沿用上一条老 tick 的时间基准 */
     st.base = lv;
@@ -2030,7 +2088,8 @@ function simTick(){
   /* 同一秒内推入上影/下影/收盘三个采样点，让横盘蜡烛有真实的影线结构；
      收盘点必须最后推入（桶内最后一个值 = 收盘价，顶部数字只跟收盘走） */
   const wick = (d.kind === "score") ? 0.08 : Math.max(st.base * 0.0010, 0.3);
-  const now = Date.now();
+  /* 对齐到整秒：与预生成序列同一时间基准，蜡烛严格按秒排列、不抖动 */
+  const now = Math.floor(Date.now() / 1000) * 1000;
   const e0 = { mode: "sim", amount: 0 };
   st.ticks.push({ t: now, v: st.cur + Math.random() * wick * 1.7, e: e0 });
   st.ticks.push({ t: now, v: st.cur - Math.random() * wick * 1.7, e: e0 });
@@ -3129,7 +3188,6 @@ function openSettings(){
   $("#srvUrl").value = S.serverUrl || "";
   $("#srvToken").value = S.serverToken || "";
   $("#verText").textContent = APP_VERSION;
-$("#brandVer").textContent = "v" + APP_VERSION;
   const pend = localStorage.getItem("upd_ver");
   $("#updStatus").textContent = (pend && cmpVer(pend, APP_VERSION) > 0)
     ? ("v" + pend + " 已下载 · 重启应用生效") : ("当前 v" + APP_VERSION);  openSheet(sheetSet);
@@ -3389,7 +3447,6 @@ engineSync();
 
 /* 版本号显示 + 启动时静默检查应用内更新 */
 $("#verText").textContent = APP_VERSION;
-$("#brandVer").textContent = "v" + APP_VERSION;
 setTimeout(() => {
   checkUpdate(false);
 }, 2600);
