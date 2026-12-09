@@ -28,3 +28,5 @@ Thumbs.db
 # 调试临时文件
 _shot*.png
 _t_*.html
+
+*.idsig

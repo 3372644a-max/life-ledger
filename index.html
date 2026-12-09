@@ -110,6 +110,13 @@
   .hud .v{color:#c8d1da;}
   .chart-wrap.ths .hud .k{color:#8a939e;}
   .chart-wrap.ths .hud .v{color:#3a4149;}
+  /* 漫画纸底：加深 HUD 对比，去掉为深底设计的黑阴影（否则灰字发昏） */
+  .chart-wrap.comic .hud{text-shadow:none;}
+  .chart-wrap.comic .hud .k{color:#6b5b42;font-weight:700;}
+  .chart-wrap.comic .hud .v{color:#1a1614;font-weight:700;}
+  .chart-wrap.comic .hud .ma b{font-weight:800;}
+  .chart-wrap.comic .hud .live .num{color:#1a1614;}
+  .chart-wrap.comic .hud .pct{color:#6b5b42;}
   .hud .v.up{color:var(--up);}
   .hud .v.down{color:var(--down);}
   .hud .ma{display:flex;gap:7px;white-space:nowrap;font-size:9px;}
@@ -704,7 +711,7 @@ const pad2 = n => String(n).padStart(2, "0");
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* 应用版本号：每次发布更新时递增（与 Android versionName 保持一致） */
-const APP_VERSION = "5.22";
+const APP_VERSION = "5.23";
 
 /* 官方更新源：按顺序尝试，任一可达即可（均带跨域许可）。
    注意：托管地址带 sharecode，URL 需保留 query 参数。 */
@@ -1339,7 +1346,10 @@ function syncColors(){
   rs.setProperty("--down", C.down);
   rs.setProperty("--accent", dim().color);
   /* 浅底主题（同花顺/漫画）的 HUD 用深色字 */
-  if(wrap) wrap.classList.toggle("ths", ths || comic);
+  if(wrap){
+    wrap.classList.toggle("ths", ths || comic);
+    wrap.classList.toggle("comic", comic);
+  }
 }
 
 /* 界面风格：漫画 / 标准。标准主题零 class，漫画主题整页覆盖。 */
@@ -1675,6 +1685,7 @@ let lastHudKey = "";
 let lastLiveValue = null;
 function updateHud(idx){
   if(idx < 0 || !candles[idx]){ hudEl.innerHTML = ""; lastHudKey = ""; lastLiveValue = null; return; }
+  const HT = chartTheme();
   const k = candles[idx];
   const prev = candles[idx-1];
   const base = prev ? prev.c : k.o;
@@ -1718,9 +1729,9 @@ function updateHud(idx){
       fmtDelta(chg) + ' (' + (chg >= 0 ? "+" : "") + pct.toFixed(2) + '%)</span>' +
     '</div>' +
     '<div class="ma">' +
-      '<b style="color:#f7c948">MA5 ' + f(maCache.m5[idx]) + '</b>' +
-      '<b style="color:#c77dff">MA10 ' + f(maCache.m10[idx]) + '</b>' +
-      '<b style="color:#5b8def">MA30 ' + f(maCache.m30[idx]) + '</b>' +
+      '<b style="color:' + HT.ma[2] + '">MA5 ' + f(maCache.m5[idx]) + '</b>' +
+      '<b style="color:' + HT.ma[1] + '">MA10 ' + f(maCache.m10[idx]) + '</b>' +
+      '<b style="color:' + HT.ma[0] + '">MA30 ' + f(maCache.m30[idx]) + '</b>' +
     '</div>';
 }
 
