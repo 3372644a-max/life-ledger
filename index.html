@@ -243,6 +243,7 @@
   /* 设置/统计 */
   .set-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;
     border-bottom:1px solid #1d2227;font-size:13.5px;gap:12px;}
+  .set-row > div:first-child{min-width:0;}
   .set-row:last-of-type{border-bottom:0;}
   .set-row .desc{font-size:10.5px;color:#4e5862;margin-top:2px;line-height:1.4;}
   .seg2{display:flex;background:#0f1215;border-radius:7px;padding:3px;flex:0 0 auto;}
@@ -289,6 +290,131 @@
     box-shadow:0 8px 30px rgba(0,0,0,.5);
   }
   .toast.on{opacity:1;transform:translate(-50%,-50%) scale(1);}
+
+  /* ================= 漫画风格 UI（日漫纸张 / 粗描边 / 网点） ================= */
+  body.ui-comic{
+    --ink:#1a1614; --paper:#f6efdd; --paper2:#fffdf6;
+    --red:#e8462f; --yellow:#f5c518; --muted:#7a6a52;
+    font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  body.ui-comic .phone{
+    background-color:var(--paper);
+    background-image:radial-gradient(rgba(26,22,20,.045) 1px,transparent 1px);
+    background-size:5px 5px;
+    border-left:2px solid var(--ink);border-right:2px solid var(--ink);
+  }
+  /* 顶栏 */
+  body.ui-comic .topbar{height:46px;border-bottom:2.5px solid var(--ink);padding:0 14px;}
+  body.ui-comic .mark{
+    background:var(--red);border:2px solid var(--ink);border-radius:4px;
+    transform:rotate(-5deg);
+  }
+  body.ui-comic .mark:after{
+    content:"¥";background:none;inset:0;display:grid;place-items:center;
+    color:#fffdf6;font-size:12px;font-weight:900;transform:rotate(5deg);
+  }
+  body.ui-comic .brand{font-weight:900;letter-spacing:1px;color:var(--ink);}
+  body.ui-comic .brand small{color:var(--muted);font-weight:600;}
+  body.ui-comic .icon-btn{color:var(--ink);}
+  body.ui-comic .icon-btn:active{background:#e8dfc8;}
+  /* 维度标签 */
+  body.ui-comic .dim{border:2px solid transparent;border-radius:5px;font-weight:700;color:var(--muted);}
+  body.ui-comic .dim.on{background:var(--ink);border-color:var(--ink);color:#fffdf6;box-shadow:2px 2px 0 var(--red);}
+  body.ui-comic .dim i{opacity:.5;}
+  body.ui-comic .dim.on i{opacity:1;}
+  /* 主数值：漫画标题框 */
+  body.ui-comic .hero{
+    margin:7px 14px 5px;padding:7px 11px 8px;background:var(--paper2);
+    border:2.5px solid var(--ink);border-radius:6px;box-shadow:4px 4px 0 var(--ink);
+  }
+  body.ui-comic .hero-label{color:var(--muted);font-weight:800;letter-spacing:1px;}
+  body.ui-comic .hero-label .dot{background:var(--red);}
+  body.ui-comic .hero-value{font-weight:900;letter-spacing:-1.5px;text-shadow:2px 2px 0 var(--yellow);color:var(--ink);}
+  body.ui-comic .hero-value .cur{color:var(--red);font-weight:800;}
+  body.ui-comic .hero-value .dec,body.ui-comic .hero-value .unit{color:var(--muted);font-weight:700;}
+  body.ui-comic .chip{border:1.5px solid var(--ink);border-radius:4px;font-weight:800;}
+  body.ui-comic .chip.flat{background:#e8dfc8;color:var(--muted);}
+  body.ui-comic .hero-sub{color:var(--muted);font-weight:600;}
+  /* 统计卡片 */
+  body.ui-comic .stats{padding:0 14px 6px;gap:8px;}
+  body.ui-comic .stat{background:var(--paper2);border:2px solid var(--ink);border-radius:6px;
+    box-shadow:2.5px 2.5px 0 var(--ink);padding:6px 8px 7px;}
+  body.ui-comic .stat .lab{color:var(--muted);font-weight:700;}
+  body.ui-comic .stat .val{color:var(--ink);font-weight:900;}
+  body.ui-comic .stat .val small{color:var(--muted);}
+  body.ui-comic .stat .bar{background:#ded4bb;border:1px solid var(--ink);height:5px;}
+  body.ui-comic .stat .bar i{background:var(--red)!important;}
+  body.ui-comic .stat:nth-child(2) .bar i{background:#2f6fd0!important;}
+  /* 周期 */
+  body.ui-comic .periods button{border:1.5px solid transparent;border-radius:4px;font-weight:700;color:var(--muted);}
+  body.ui-comic .periods button.on{background:var(--ink);color:#fffdf6;border-color:var(--ink);box-shadow:2px 2px 0 var(--red);}
+  /* 图表分格 */
+  body.ui-comic .chart-wrap{margin:2px 4px 0;}
+  body.ui-comic .chart-wrap::after{content:"";position:absolute;inset:0;border:2px solid var(--ink);
+    border-radius:6px;box-shadow:3px 3px 0 var(--ink);pointer-events:none;}
+  /* 流水 */
+  body.ui-comic .ledger{border-top:2.5px solid var(--ink);background:var(--paper2);}
+  body.ui-comic .ledger-head{color:var(--muted);font-weight:700;}
+  body.ui-comic .ledger-head b{color:var(--ink);font-weight:900;}
+  body.ui-comic .li{border-bottom:1.5px solid rgba(26,22,20,.12);padding:7px 14px;}
+  body.ui-comic .li:active{background:#f0e7cf;}
+  body.ui-comic .li-ico{background:#fffdf6;border:1.5px solid var(--ink);border-radius:4px;color:var(--ink);font-weight:900;}
+  body.ui-comic .li-ico.up{color:var(--up);background:#fff0ea;border-color:var(--up);}
+  body.ui-comic .li-ico.down{color:var(--down);background:#eaf6ee;border-color:var(--down);}
+  body.ui-comic .li-title{color:var(--ink);font-weight:700;}
+  body.ui-comic .li-time,body.ui-comic .li-total{color:var(--muted);}
+  body.ui-comic .li-amt{color:var(--ink);font-weight:900;}
+  body.ui-comic .li-amt.up{color:var(--up);}
+  body.ui-comic .li-amt.down{color:var(--down);}
+  body.ui-comic .li-amt.set{color:var(--muted);}
+  body.ui-comic .empty{color:var(--muted);font-weight:600;}
+  /* 底部按钮 */
+  body.ui-comic .dock{border-top:2.5px solid var(--ink);background:var(--paper);}
+  body.ui-comic .dock button{border:2px solid var(--ink)!important;border-radius:6px;
+    font-weight:900;letter-spacing:1.5px;box-shadow:3px 3px 0 var(--ink);}
+  body.ui-comic .dock button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink);}
+  body.ui-comic .btn-ghost{background:var(--paper2)!important;color:var(--ink)!important;}
+  body.ui-comic .btn-primary{background:var(--red)!important;color:#fffdf6!important;}
+  /* 面板 */
+  body.ui-comic .sheet{background:var(--paper2);border:2.5px solid var(--ink);border-bottom:0;
+    border-radius:14px 14px 0 0;box-shadow:0 -5px 0 var(--ink),0 -14px 36px rgba(0,0,0,.35);}
+  body.ui-comic .handle{background:var(--ink);width:44px;height:5px;}
+  body.ui-comic .sheet h3{color:var(--ink);font-weight:900;letter-spacing:2px;
+    border-bottom:2px solid var(--ink);padding-bottom:9px;margin-bottom:12px;}
+  body.ui-comic .set-row{border-bottom:1.5px solid rgba(26,22,20,.14);color:var(--ink);font-weight:700;}
+  body.ui-comic .set-row .desc{color:var(--muted);font-weight:500;}
+  body.ui-comic .seg2{background:#e8dfc8;border:2px solid var(--ink);border-radius:6px;}
+  body.ui-comic .seg2 button{font-weight:800;color:var(--muted);}
+  body.ui-comic .seg2 button.on{background:var(--ink);color:#fffdf6;box-shadow:2px 2px 0 var(--red);}
+  body.ui-comic .tgt-input,body.ui-comic .note-input,body.ui-comic .amount-box input{
+    background:#fffdf6;border:2px solid var(--ink);border-radius:5px;color:var(--ink);font-weight:700;}
+  body.ui-comic .amount-box{border-bottom:2px solid var(--ink);}
+  body.ui-comic .amount-box .cur{color:var(--red);}
+  body.ui-comic .amount-box input::placeholder,body.ui-comic .note-input::placeholder{color:#a99a7d;}
+  body.ui-comic .confirm{background:var(--red);color:#fffdf6;border:2px solid var(--ink);
+    border-radius:6px;box-shadow:3px 3px 0 var(--ink);font-weight:900;letter-spacing:1px;}
+  body.ui-comic .minor,body.ui-comic .danger{background:#fffdf6;border:2px solid var(--ink);
+    border-radius:6px;color:var(--ink);font-weight:800;}
+  body.ui-comic .danger{color:var(--red);border-color:var(--red);}
+  body.ui-comic .quick button,body.ui-comic .dim-picker button,body.ui-comic .modes button,
+  body.ui-comic #btnSrvTest,body.ui-comic #btnCheckUpd,body.ui-comic #btnDiag,body.ui-comic #btnResetAll{
+    background:#fffdf6!important;border:1.5px solid var(--ink)!important;border-radius:5px;
+    color:var(--ink)!important;font-weight:800;}
+  body.ui-comic #btnResetAll{border-color:var(--red)!important;color:var(--red)!important;}
+  body.ui-comic .modes{background:#e8dfc8;border:2px solid var(--ink);border-radius:6px;}
+  body.ui-comic .mood{background:#fffdf6;border:2px solid var(--ink);border-radius:6px;color:var(--muted);}
+  body.ui-comic .mood span{color:var(--muted);font-weight:700;}
+  body.ui-comic .mood.sel{border-color:var(--red);box-shadow:2px 2px 0 var(--red);color:var(--red);}
+  body.ui-comic .mood.sel span{color:var(--ink);}
+  body.ui-comic .badge{background:#fffdf6;border:2px solid var(--ink);border-radius:6px;}
+  body.ui-comic .badge.on{border-color:var(--red);box-shadow:2px 2px 0 var(--red);}
+  body.ui-comic .badge .nm{color:var(--ink);font-weight:700;}
+  body.ui-comic .sec-title,body.ui-comic .sheet-tip{color:var(--muted);font-weight:700;}
+  body.ui-comic .ov-row{border-bottom:1.5px solid rgba(26,22,20,.14);}
+  body.ui-comic .ov-row .n{color:var(--muted);}
+  body.ui-comic .ov-row .c{color:var(--muted);}
+  body.ui-comic .toast{background:var(--ink);color:#fffdf6;border:2px solid var(--ink);
+    border-radius:6px;box-shadow:4px 4px 0 var(--red);font-weight:800;}
 </style>
 </head>
 <body>
@@ -402,10 +528,18 @@
   <div class="handle"></div>
   <h3>设置</h3>
   <div class="set-row">
-    <div><div>图表风格</div><div class="desc">同花顺为白底红涨绿跌；欧易为深底，配色跟随上面的涨跌配色</div></div>
+    <div><div>界面风格</div><div class="desc">漫画为米白纸张网点 + 粗描边日漫风；标准为原深色行情界面</div></div>
+    <div class="seg2" id="uiTheme">
+      <button data-u="comic" class="on">漫画</button>
+      <button data-u="standard">标准</button>
+    </div>
+  </div>
+  <div class="set-row">
+    <div><div>图表风格</div><div class="desc">漫画=米白网点；同花顺=白底红涨；欧易=深底行情</div></div>
     <div class="seg2" id="chartTheme">
       <button data-t="ths">同花顺</button>
-      <button data-t="okx" class="on">欧易</button>
+      <button data-t="okx">欧易</button>
+      <button data-t="comic" class="on">漫画</button>
     </div>
   </div>
   <div class="set-row">
@@ -570,7 +704,7 @@ const pad2 = n => String(n).padStart(2, "0");
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* 应用版本号：每次发布更新时递增（与 Android versionName 保持一致） */
-const APP_VERSION = "5.21";
+const APP_VERSION = "5.22";
 
 /* 官方更新源：按顺序尝试，任一可达即可（均带跨域许可）。
    注意：托管地址带 sharecode，URL 需保留 query 参数。 */
@@ -738,7 +872,8 @@ let S = {
   fxT: 0,
   syncMin: 15,
   colorMode: "okx",
-  chartTheme: "okx",
+  chartTheme: "comic",
+  uiTheme: "comic",
   updateUrl: "",
   serverUrl: "",
   serverToken: "",
@@ -834,7 +969,8 @@ function load(){
         S.fxT = o.fxT || 0;
         S.syncMin = o.syncMin || 15;
         S.colorMode = o.colorMode || "okx";
-        S.chartTheme = o.chartTheme || "okx";
+        S.uiTheme = o.uiTheme || "comic";
+        S.chartTheme = o.chartTheme || (S.uiTheme === "comic" ? "comic" : "okx");
         S.updateUrl = o.updateUrl || "";
         S.serverUrl = o.serverUrl || "";
         S.serverToken = o.serverToken || "";
@@ -861,7 +997,8 @@ function load(){
             note: e.note || "", dim: "wealth"
           }));
           S.colorMode = o.colorMode || "okx";
-          S.chartTheme = o.chartTheme || "okx";
+          S.uiTheme = o.uiTheme || "comic";
+          S.chartTheme = o.chartTheme || "comic";
           S.seeded = true;
         }
       }
@@ -1172,6 +1309,15 @@ function chartTheme(){
     cur: "rgba(60,72,84,.45)", dot: "#3a4149", colHi: "rgba(0,0,0,.05)",
     liveText: "#ffffff", pill: "#f0f3f7", pillText: "#3a4149"
   };
+  /* 漫画风：米白纸张 + 墨线网格，红涨绿跌 */
+  if(S.chartTheme === "comic") return {
+    bg: "#fffdf6", grid: "rgba(26,22,20,.10)", vgrid: "rgba(26,22,20,.055)",
+    axis: "#8a7b62", empty1: "#ded4bb", empty2: "#eee5cf",
+    volA: "4d", ma: ["#2f6fd0", "#a8449e", "#ce9600"],
+    tgt: "rgba(232,70,47,.75)", tgtT: "rgba(232,70,47,.9)",
+    cur: "rgba(26,22,20,.55)", dot: "#1a1614", colHi: "rgba(26,22,20,.05)",
+    liveText: "#fffdf6", pill: "#1a1614", pillText: "#fffdf6"
+  };
   return {
     bg: "#0b0e11", grid: "rgba(255,255,255,.042)", vgrid: "rgba(255,255,255,.028)",
     axis: "#5b646e", empty1: "#39434d", empty2: "#2d353d",
@@ -1184,14 +1330,24 @@ function chartTheme(){
 
 function syncColors(){
   const ths = S.chartTheme === "ths";
-  /* 同花顺风格固定红涨绿跌；欧易风格跟随用户配色 */
-  C.up = ths ? "#e63b3b" : (S.colorMode === "cn" ? "#f6465d" : "#0ecb81");
-  C.down = ths ? "#0aa35e" : (S.colorMode === "cn" ? "#0ecb81" : "#f6465d");
+  const comic = S.chartTheme === "comic";
+  /* 同花顺 / 漫画风格固定红涨绿跌；欧易风格跟随用户配色 */
+  C.up = comic ? "#e8462f" : (ths ? "#e63b3b" : (S.colorMode === "cn" ? "#f6465d" : "#0ecb81"));
+  C.down = comic ? "#1a8a5a" : (ths ? "#0aa35e" : (S.colorMode === "cn" ? "#0ecb81" : "#f6465d"));
   const rs = document.documentElement.style;
   rs.setProperty("--up", C.up);
   rs.setProperty("--down", C.down);
   rs.setProperty("--accent", dim().color);
-  if(wrap) wrap.classList.toggle("ths", ths);
+  /* 浅底主题（同花顺/漫画）的 HUD 用深色字 */
+  if(wrap) wrap.classList.toggle("ths", ths || comic);
+}
+
+/* 界面风格：漫画 / 标准。标准主题零 class，漫画主题整页覆盖。 */
+function applyUiTheme(){
+  const comic = S.uiTheme === "comic";
+  document.body.classList.toggle("ui-comic", comic);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content", comic ? "#f6efdd" : "#0b0e11");
 }
 
 let raf = 0;
@@ -2946,8 +3102,11 @@ function openSettings(){
   document.querySelectorAll("#colorMode button").forEach(b => {
     b.classList.toggle("on", b.dataset.c === S.colorMode);
   });
+  document.querySelectorAll("#uiTheme button").forEach(b => {
+    b.classList.toggle("on", b.dataset.u === (S.uiTheme || "comic"));
+  });
   document.querySelectorAll("#chartTheme button").forEach(b => {
-    b.classList.toggle("on", b.dataset.t === (S.chartTheme || "ths"));
+    b.classList.toggle("on", b.dataset.t === (S.chartTheme || "comic"));
   });
   document.querySelectorAll("#syncMode button").forEach(b => {
     b.classList.toggle("on", Number(b.dataset.s) === (S.syncMin || 15));
@@ -3022,6 +3181,23 @@ $("#colorMode").addEventListener("click", e => {
   save();
   syncColors();
   renderAll();
+});
+
+$("#uiTheme").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if(!b) return;
+  S.uiTheme = b.dataset.u;
+  /* 切到漫画若当前是欧易深底，则配套米白 K 线；切回标准则回到欧易 */
+  if(S.uiTheme === "comic" && S.chartTheme === "okx") S.chartTheme = "comic";
+  if(S.uiTheme === "standard" && S.chartTheme === "comic") S.chartTheme = "okx";
+  document.querySelectorAll("#uiTheme button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("#chartTheme button").forEach(x => x.classList.toggle("on", x.dataset.t === S.chartTheme));
+  save();
+  applyUiTheme();
+  syncColors();
+  chartFadeIn();
+  renderAll();
+  toast(S.uiTheme === "comic" ? "漫画风格已启用" : "已切回标准风格");
 });
 
 $("#chartTheme").addEventListener("click", e => {
@@ -3184,6 +3360,7 @@ load();
 const hashDim = (location.hash || "").replace("#", "").trim();
 if(DMAP[hashDim]) curDim = hashDim;
 view.count = PMAP[gran] ? PMAP[gran].count : 46;
+applyUiTheme();
 syncColors();
 rebuild();
 renderAll();
