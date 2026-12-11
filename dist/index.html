@@ -160,8 +160,10 @@
     font-size:12px;font-weight:500;background:rgba(255,255,255,.045);color:var(--text2);}
   .li-ico.up{color:var(--up);background:color-mix(in srgb,var(--up) 12%,transparent);}
   .li-ico.down{color:var(--down);background:color-mix(in srgb,var(--down) 12%,transparent);}
+  .li-ico.asset{color:#c77dff;background:color-mix(in srgb,#c77dff 12%,transparent);}
   .li-main{flex:1;min-width:0;}
   .li-title{font-size:12.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;}
+  .li-title .tag{color:#4e5862;font-size:10px;}
   .li-time{font-size:10px;color:#4e5862;margin-top:1px;font-variant-numeric:tabular-nums;}
   .li-right{text-align:right;flex:0 0 auto;}
   .li-amt{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;}
@@ -273,14 +275,22 @@
   .ov-row i{width:7px;height:7px;border-radius:50%;flex:0 0 auto;}
   .ov-row .n{flex:1;color:var(--text2);}
   .ov-row .v{font-variant-numeric:tabular-nums;font-weight:600;}
+  .ov-row .v.none{color:#4e5862;}
   .ov-row .c{font-size:10.5px;color:#4e5862;margin-left:4px;font-weight:400;font-variant-numeric:tabular-nums;}
 
   .heat{display:flex;gap:3px;margin:10px 0 5px;}
   .heat-col{flex:1;display:flex;flex-direction:column;gap:3px;}
   .heat-cell{width:100%;height:13px;border-radius:2px;background:#1a1f25;}
+  .heat-cell[data-lv="1"]{background:rgba(14,203,129,.28);}
+  .heat-cell[data-lv="2"]{background:rgba(14,203,129,.55);}
+  .heat-cell[data-lv="3"]{background:rgba(14,203,129,.85);}
+  .heat-cell[data-lv="f"]{background:transparent;}
   .heat-legend{display:flex;align-items:center;gap:4px;justify-content:flex-end;
     font-size:9px;color:#4e5862;margin-bottom:10px;}
-  .heat-legend i{width:8px;height:8px;border-radius:2px;display:block;}
+  .heat-legend i{width:8px;height:8px;border-radius:2px;display:block;background:#1a1f25;}
+  .heat-legend i[data-lv="1"]{background:rgba(14,203,129,.28);}
+  .heat-legend i[data-lv="2"]{background:rgba(14,203,129,.55);}
+  .heat-legend i[data-lv="3"]{background:rgba(14,203,129,.85);}
 
   .badges{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:4px 0 10px;}
   .badge{border:1px solid #1d2227;border-radius:9px;padding:8px 3px 7px;text-align:center;
@@ -354,8 +364,10 @@
   body.ui-comic .stat .val{color:var(--ink);font-weight:900;}
   body.ui-comic .stat .val small{color:var(--muted);}
   body.ui-comic .stat .bar{background:#ded4bb;border:1px solid var(--ink);height:6px;border-radius:3px;}
-  body.ui-comic .stat .bar i{background:var(--red)!important;}
-  body.ui-comic .stat:nth-child(2) .bar i{background:#2f6fd0!important;}
+  /* 不用 !important：JS 会给「变化」条写内联涨跌色，必须让内联赢，
+     否则漫画版里涨/跌进度条永远同一个颜色，看不出增减 */
+  body.ui-comic .stat .bar i{background:var(--red);}
+  body.ui-comic #stStreakBar{background:#2f6fd0!important;}
   /* 周期 */
   body.ui-comic .periods button{border:1.5px solid transparent;border-radius:4px;font-weight:700;color:var(--muted);}
   body.ui-comic .periods button.on{background:var(--ink);color:#fffdf6;border-color:var(--ink);box-shadow:2px 2px 0 var(--red);}
@@ -412,10 +424,27 @@
     background:#fffdf6!important;border:1.5px solid var(--ink)!important;border-radius:5px;
     color:var(--ink)!important;font-weight:800;}
   body.ui-comic #btnResetAll{border-color:var(--red)!important;color:var(--red)!important;}
+  /* 选中态必须单独补：上面那条 !important 会把 .on 的深底白字一起吞掉，
+     导致「增加 / 减少 / 设定」和板块按钮看起来全都一样，选了哪个完全看不出 */
+  body.ui-comic .modes button.on,body.ui-comic .dim-picker button.on{
+    background:var(--ink)!important;color:#fffdf6!important;border-color:var(--ink)!important;
+    box-shadow:2px 2px 0 var(--red);}
+  body.ui-comic .quick button:active{background:#e8dfc8!important;}
+  /* 板块清零按钮：内联写死了深色底，漫画纸底上要翻成浅色 */
+  body.ui-comic #dimClear button{
+    background:#fffdf6!important;border:1.5px solid var(--ink)!important;border-radius:5px;
+    color:var(--ink)!important;font-weight:800;}
+  body.ui-comic #dimClear button:active{background:#e8dfc8!important;}
   body.ui-comic .modes{background:#e8dfc8;border:2px solid var(--ink);border-radius:6px;}
   body.ui-comic .mood{background:#fffdf6;border:2px solid var(--ink);border-radius:6px;color:var(--muted);}
   body.ui-comic .mood span{color:var(--muted);font-weight:700;}
-  body.ui-comic .mood.sel{border-color:var(--red);box-shadow:2px 2px 0 var(--red);color:var(--red);}
+  /* 心情选中态：renderMoods 用内联 style 写死深色底，漫画下用 !important 翻过来。
+     选中色是欧易亮色系（#3ecf8e 等），直接放纸底上偏淡，这里压深一档 */
+  body.ui-comic .mood.sel{
+    background:color-mix(in srgb,var(--mc,#e8462f) 18%,#fffdf6)!important;
+    border-color:var(--ink)!important;
+    box-shadow:2.5px 2.5px 0 color-mix(in srgb,var(--mc,#e8462f) 62%,#1a1614)!important;
+    color:color-mix(in srgb,var(--mc,#e8462f) 62%,#1a1614)!important;}
   body.ui-comic .mood.sel span{color:var(--ink);}
   body.ui-comic .badge{background:#fffdf6;border:2px solid var(--ink);border-radius:6px;}
   body.ui-comic .badge.on{border-color:var(--red);box-shadow:2px 2px 0 var(--red);}
@@ -424,6 +453,27 @@
   body.ui-comic .ov-row{border-bottom:1.5px solid rgba(26,22,20,.14);}
   body.ui-comic .ov-row .n{color:var(--muted);}
   body.ui-comic .ov-row .c{color:var(--muted);}
+  /* 概览数值列：标准主题继承 --text（浅色），漫画纸底上必须改墨黑，否则整列看不见 */
+  body.ui-comic .ov-row .v{color:var(--ink);font-weight:900;}
+  body.ui-comic .ov-row .v.none{color:var(--muted);}
+  /* 热力图：标准主题是深色格子，漫画改纸色 + 墨线描边 */
+  body.ui-comic .heat-cell{background:#e8dfc8;border:1px solid rgba(26,22,20,.22);border-radius:3px;}
+  body.ui-comic .heat-cell[data-lv="1"]{background:#bfe0cf;}
+  body.ui-comic .heat-cell[data-lv="2"]{background:#6cc09a;}
+  body.ui-comic .heat-cell[data-lv="3"]{background:#1a8a5a;}
+  body.ui-comic .heat-cell[data-lv="f"]{background:transparent;border-style:dashed;}
+  body.ui-comic .heat-legend{color:var(--muted);font-weight:700;}
+  body.ui-comic .heat-legend i{background:#e8dfc8;border:1px solid rgba(26,22,20,.22);}
+  body.ui-comic .heat-legend i[data-lv="1"]{background:#bfe0cf;}
+  body.ui-comic .heat-legend i[data-lv="2"]{background:#6cc09a;}
+  body.ui-comic .heat-legend i[data-lv="3"]{background:#1a8a5a;}
+  /* 诊断框：内联深色底 + 灰蓝字，漫画下翻成浅底墨字 */
+  body.ui-comic .diag-box{background:#fffdf6!important;border:2px solid var(--ink)!important;border-radius:6px;}
+  body.ui-comic .diag-box > div:first-child{color:var(--muted)!important;font-weight:700;}
+  body.ui-comic #diagText{color:#4a3f31!important;}
+  /* 持仓图标：内联紫色在纸底上对比度只有 2.6，漫画下压深 */
+  body.ui-comic .li-ico.asset{color:#7a3fb0;background:#f3e9fb;border-color:#7a3fb0;}
+  body.ui-comic .li-title .tag{color:var(--muted);}
   body.ui-comic .toast{background:var(--ink);color:#fffdf6;border:2px solid var(--ink);
     border-radius:6px;box-shadow:4px 4px 0 var(--red);font-weight:800;}
 </style>
@@ -528,8 +578,8 @@
   <div class="sec-title">近 13 周记录密度</div>
   <div class="heat" id="heat"></div>
   <div class="heat-legend">
-    <span>少</span><i style="background:#1a1f25"></i><i style="background:rgba(14,203,129,.28)"></i>
-    <i style="background:rgba(14,203,129,.55)"></i><i style="background:rgba(14,203,129,.85)"></i><span>多</span>
+    <span>少</span><i data-lv="0"></i><i data-lv="1"></i>
+    <i data-lv="2"></i><i data-lv="3"></i><span>多</span>
   </div>
   <div class="sec-title">成就</div>
   <div class="badges" id="badges"></div>
@@ -607,7 +657,7 @@
   <button class="minor" id="btnExport">导出数据备份（JSON）</button>
   <button class="minor" id="btnImport">导入数据备份</button>
   <button class="minor" id="btnRestore">从自动备份恢复</button>
-  <div style="margin-top:10px;padding:10px 12px;background:#0f1215;border:1px solid #232a31;border-radius:9px;">
+  <div class="diag-box" style="margin-top:10px;padding:10px 12px;background:#0f1215;border:1px solid #232a31;border-radius:9px;">
     <div style="font-size:10.5px;color:var(--dim);margin-bottom:6px;">异常排查 · 诊断信息</div>
     <pre id="diagText" style="font:10px ui-monospace,monospace;color:#8fa0b0;white-space:pre-wrap;word-break:break-all;margin:0 0 8px;line-height:1.6;">--</pre>
     <button class="icon-btn" id="btnDiag" style="font-size:12px;width:auto;padding:0 12px;height:30px;background:#151b21;border-radius:7px;border:1px solid #232a31;color:var(--text2);">刷新并复制诊断</button>
@@ -715,7 +765,7 @@ const pad2 = n => String(n).padStart(2, "0");
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* 应用版本号：每次发布更新时递增（与 Android versionName 保持一致） */
-const APP_VERSION = "5.25";
+const APP_VERSION = "5.26";
 
 /* 官方更新源：按顺序尝试，任一可达即可（均带跨域许可）。
    注意：托管地址带 sharecode，URL 需保留 query 参数。 */
@@ -1336,7 +1386,7 @@ function chartTheme(){
   if(S.chartTheme === "comic") return {
     bg: "#fffdf6", grid: "rgba(26,22,20,.10)", vgrid: "rgba(26,22,20,.055)",
     axis: "#8a7b62", empty1: "#ded4bb", empty2: "#eee5cf",
-    volA: "4d", ma: ["#2f6fd0", "#a8449e", "#ce9600"],
+    volA: "4d", ma: ["#2f6fd0", "#a8449e", "#96690a"],
     tgt: "rgba(232,70,47,.75)", tgtT: "rgba(232,70,47,.9)",
     cur: "rgba(26,22,20,.55)", dot: "#1a1614", colHi: "rgba(26,22,20,.05)",
     liveText: "#fffdf6", pill: "#1a1614", pillText: "#fffdf6"
@@ -2426,6 +2476,9 @@ function renderStats(){
 
   const pc = PMAP[gran] || PMAP.day;
   let text = "--", ratio = 0, sign = 0;
+  /* 平盘中性色：不能写死 var(--text)——那是深色主题的浅灰，
+     漫画纸底上会直接看不见。浅底主题用墨色系的 muted。 */
+  const neutral = (S.uiTheme === "comic" || S.chartTheme === "ths") ? "#6b5b42" : "var(--text)";
   if(cs.length >= 2){
     const idx = Math.max(0, cs.length - 1 - pc.back);
     const base = cs[idx].c;
@@ -2434,11 +2487,14 @@ function renderStats(){
     text = (dim().kind === "score") ? fmtDelta(diff) : ((diff >= 0 ? "+" : "−") + Math.abs(pct).toFixed(1) + "%");
     ratio = clamp(Math.abs(pct) / 20 * 100, 4, 100);
     sign = diff > 0 ? 1 : (diff < 0 ? -1 : 0);
-    $("#stChgBar").style.background = (diff >= 0) ? C.up : C.down;
+    $("#stChgBar").style.background = (diff > 0) ? C.up : ((diff < 0) ? C.down : neutral);
+  } else {
+    /* 数据不足时必须复位，否则会留着上一个板块/周期的涨跌色 */
+    $("#stChgBar").style.background = neutral;
   }
   $("#stChgLab").textContent = pc.chg;
   $("#stChg").textContent = text;
-  $("#stChg").style.color = sign > 0 ? C.up : (sign < 0 ? C.down : "var(--text)");
+  $("#stChg").style.color = sign > 0 ? C.up : (sign < 0 ? C.down : neutral);
   $("#stChgBar").style.width = ratio.toFixed(0) + "%";
 
   const st = calcStreak();
@@ -2598,8 +2654,9 @@ function renderMoods(){
   $("#moods").innerHTML = MOODS.map((m, i) => {
     const col = MOOD_COLORS[i];
     const on = (moodValue === m.v);
+    /* 选中色同时写进 --mc，漫画主题靠它覆盖内联的深色底 */
     const style = on
-      ? 'color:' + col + ';background:color-mix(in srgb,' + col + ' 12%,#0f1215);border-color:' + col + '55;'
+      ? '--mc:' + col + ';color:' + col + ';background:color-mix(in srgb,' + col + ' 12%,#0f1215);border-color:' + col + '55;'
       : '';
     return '<button class="mood' + (on ? " sel" : "") + '" data-v="' + m.v + '" style="' + style + '">' +
            faceSVG(m.face) + '<span>' + m.t + '</span></button>';
@@ -2779,7 +2836,7 @@ function renderStatsSheet(){
     if(!pts.length){
       html += '<div class="ov-row"><i style="background:' + d.color + '"></i>' +
               '<span class="n">' + d.name + '</span>' +
-              '<span class="v" style="color:#4e5862">--</span></div>';
+              '<span class="v none">--</span></div>';
       continue;
     }
     const first = pts[0].v, last = pts[pts.length-1].v;
@@ -2824,12 +2881,8 @@ function renderStatsSheet(){
       const d = new Date(startDay.getTime());
       d.setDate(d.getDate() + w * 7 + k);
       const c = counts[dayKey(d.getTime())] || 0;
-      let bg = "#1a1f25";
-      if(c === 1) bg = "rgba(14,203,129,.28)";
-      else if(c === 2) bg = "rgba(14,203,129,.55)";
-      else if(c >= 3) bg = "rgba(14,203,129,.85)";
-      if(d.getTime() > today.getTime()) bg = "transparent";
-      hh += '<div class="heat-cell" style="background:' + bg + '"></div>';
+      const lv = (d.getTime() > today.getTime()) ? "f" : (c === 0 ? "0" : (c === 1 ? "1" : (c === 2 ? "2" : "3")));
+      hh += '<div class="heat-cell" data-lv="' + lv + '"></div>';
     }
     hh += "</div>";
   }
@@ -3045,10 +3098,10 @@ function renderAssets(){
     }
     html +=
       '<div class="li"' + (a.kind === "goods" ? ' data-editasset="' + a.id + '"' : '') + '>' +
-        '<div class="li-ico" style="color:#c77dff;background:color-mix(in srgb,#c77dff 12%,transparent)">◆</div>' +
+        '<div class="li-ico asset">◆</div>' +
         '<div class="li-main">' +
           '<div class="li-title">' + escapeHtml(a.name) +
-            ' <span style="color:#4e5862;font-size:10px">' + KIND_NAME[a.kind] + " · " + a.qty + unitTxt + '</span></div>' +
+            ' <span class="tag">' + KIND_NAME[a.kind] + " · " + a.qty + unitTxt + '</span></div>' +
           '<div class="li-time">' + priceTxt + " · " + tTxt + '</div>' +
         '</div>' +
         '<div class="li-right">' +
